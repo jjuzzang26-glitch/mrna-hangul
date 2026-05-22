@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mRNA 코돈 → 한글 자모 실습 | 통합과학</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f8f7f4; --surface: #ffffff; --surface2: #f2f1ee;
+    --border: #e0ddd8; --border2: #ccc9c2;
+    --text: #1a1a18; --text2: #6b6860; --text3: #9e9b95;
+    --a-bg:#e1f5ee; --a-t:#085041;
+    --u-bg:#faeeda; --u-t:#633806;
+    --g-bg:#faece7; --g-t:#711b13;
+    --c-bg:#e6f1fb; --c-t:#0c447c;
+    --green:#1d9e75; --red:#a32d2d;
+    --r:10px; --rs:6px;
+  }
+  body { font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+  header { background:var(--surface); border-bottom:1px solid var(--border); padding:14px 24px; display:flex; align-items:center; gap:12px; }
+  .logo { width:34px; height:34px; background:linear-gradient(135deg,#1d9e75,#0c447c); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .htxt h1 { font-size:15px; font-weight:600; }
+  .htxt p { font-size:11px; color:var(--text2); }
+  .badge { margin-left:auto; font-size:11px; background:var(--a-bg); color:var(--a-t); padding:3px 10px; border-radius:20px; font-weight:500; }
+  main { max-width:720px; margin:0 auto; padding:24px 20px 60px; }
+  .intro { background:var(--surface); border:1px solid var(--border); border-radius:var(--r); padding:14px 18px; margin-bottom:18px; font-size:13px; color:var(--text2); line-height:1.7; }
+  .intro strong { color:var(--text); }
+  .cmp-row { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+  .cmp-item { background:var(--surface2); border:1px solid var(--border); border-radius:5px; padding:3px 8px; font-size:12px; font-family:'Courier New',monospace; color:var(--text2); }
+  .cmp-item span { color:var(--text); font-weight:700; margin-left:4px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r); padding:16px 20px; margin-bottom:14px; }
+  .step-label { font-size:11px; font-weight:600; color:var(--text2); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:10px; }
+  label { font-size:13px; color:var(--text2); display:block; margin-bottom:6px; }
+  .input-row { display:flex; gap:8px; flex-wrap:wrap; }
+  input[type="text"] { flex:1; min-width:180px; border:1px solid var(--border2); border-radius:var(--rs); padding:10px 14px; font-size:15px; font-family:'Courier New',monospace; letter-spacing:2px; background:var(--bg); color:var(--text); outline:none; transition:border-color .15s; }
+  input[type="text"]:focus { border-color:var(--green); }
+  .btn { padding:10px 18px; border-radius:var(--rs); border:1px solid var(--border2); background:var(--surface); color:var(--text); font-size:13px; font-weight:500; cursor:pointer; transition:background .12s,transform .1s; white-space:nowrap; }
+  .btn:hover { background:var(--surface2); }
+  .btn:active { transform:scale(.97); }
+  .btn-primary { background:var(--green); color:#fff; border-color:var(--green); }
+  .btn-primary:hover { background:#0f6e56; }
+  .presets { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; align-items:center; }
+  .preset-lbl { font-size:11px; color:var(--text3); }
+  .btn-p { font-size:11px; padding:5px 10px; border:1px solid var(--border); border-radius:20px; background:var(--surface2); cursor:pointer; color:var(--text2); transition:all .12s; }
+  .btn-p:hover { border-color:var(--green); color:var(--green); }
+  #errMsg { font-size:12px; color:var(--red); min-height:18px; margin-top:6px; }
+  .base { display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:6px; font-family:'Courier New',monospace; font-size:14px; font-weight:700; margin:2px; }
+  .base-A{background:var(--a-bg);color:var(--a-t);}
+  .base-U{background:var(--u-bg);color:var(--u-t);}
+  .base-G{background:var(--g-bg);color:var(--g-t);}
+  .base-C{background:var(--c-bg);color:var(--c-t);}
+  .bases-wrap { display:flex; flex-wrap:wrap; }
+  .base-legend { display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; }
+  .legend-item { display:flex; align-items:center; gap:4px; font-size:11px; color:var(--text2); }
+  .leg-dot { width:18px; height:18px; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; }
+  .step-div { text-align:center; font-size:12px; color:var(--text2); padding:4px 0; display:flex; align-items:center; gap:10px; justify-content:center; }
+  .step-div::before,.step-div::after { content:''; flex:1; max-width:80px; height:1px; background:var(--border); }
+  .codon-block { display:inline-flex; flex-direction:column; align-items:center; margin:3px 5px; }
+  .codon-bases { display:flex; }
+  .codon-lbl { font-size:16px; margin-top:5px; text-align:center; min-width:30px; font-weight:600; }
+  .codon-lbl.stop { color:var(--red); }
+  .codon-lbl.start { color:var(--green); }
+  .result-big { background:linear-gradient(135deg,#f0faf5,#e8f4fb); border:1px solid #b8ddd0; border-radius:var(--r); padding:18px 22px; margin-bottom:14px; }
+  .result-text { font-size:40px; font-weight:700; letter-spacing:6px; color:var(--text); word-break:break-all; line-height:1.5; margin-bottom:10px; }
+  .result-jamo-row { font-size:12px; color:var(--text2); }
+  .result-jamo { font-family:'Courier New',monospace; letter-spacing:2px; }
+  .result-note { font-size:12px; color:var(--text3); margin-top:6px; }
+  .remain-note { font-size:11px; color:var(--text3); margin-top:4px; }
+  .ct-wrap { margin-top:20px; border:1px solid var(--border); border-radius:var(--r); overflow:hidden; }
+  .ct-hdr { padding:12px 16px; background:var(--surface); cursor:pointer; display:flex; align-items:center; justify-content:space-between; font-size:13px; font-weight:500; user-select:none; }
+  .ct-hdr:hover { background:var(--surface2); }
+  .ct-body { display:none; padding:14px 16px; background:var(--surface); border-top:1px solid var(--border); }
+  .ct-note { font-size:11px; color:var(--text3); margin-bottom:10px; line-height:1.6; }
+  .ct-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(88px,1fr)); gap:1px; background:var(--border); border:1px solid var(--border); border-radius:6px; overflow:hidden; }
+  .ct-cell { background:var(--surface); padding:6px 8px; display:flex; align-items:center; justify-content:space-between; gap:4px; }
+  .ct-codon { font-family:'Courier New',monospace; font-weight:700; font-size:11px; color:var(--text2); }
+  .ct-char { font-size:18px; font-weight:700; color:var(--text); }
+  .ct-cell.is-stop .ct-codon { color:var(--red); }
+  .ct-cell.is-stop .ct-char { color:var(--red); font-size:14px; }
+  .ct-cell.is-start .ct-codon { color:var(--green); }
+  .ct-cell.is-start .ct-char { color:var(--green); font-size:14px; }
+  .legend-row { display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; font-size:11px; color:var(--text2); }
+  footer { text-align:center; font-size:11px; color:var(--text3); padding:24px 0; border-top:1px solid var(--border); margin-top:20px; }
+  @media(max-width:500px){ main{padding:16px 14px 40px;} .base{width:26px;height:26px;font-size:12px;} .result-text{font-size:28px;} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🧬</div>
+  <div class="htxt">
+    <h1>mRNA 코돈 → 한글 자모 실습</h1>
+    <p>코돈 3개 = 한글 자모 1개</p>
+  </div>
+  <span class="badge">통합과학</span>
+</header>
+
+<main>
+
+<div class="intro">
+  <strong>실습 개요</strong><br>
+  mRNA 염기서열(A, U, G, C)을 3개씩 묶으면 <strong>코돈(codon)</strong>이 됩니다.
+  이 실습에서는 64개 코돈 각각을 <strong>한글 자음·모음</strong>에 대응시켜 번역합니다.
+  <div class="cmp-row">
+    <div class="cmp-item">AUG → <span>→ 개시</span></div>
+    <div class="cmp-item">UAA / UAG / UGA → <span>. 종결</span></div>
+    <div class="cmp-item">UUU / UUC / UUA → <span>ㄱ</span></div>
+    <div class="cmp-item">AAC / AAA → <span>ㅏ</span></div>
+    <div class="cmp-item">UUG / CUU / CUC → <span>ㄴ</span></div>
+    <div class="cmp-item">…</div>
+  </div>
+</div>
+
+<div class="card">
+  <label>mRNA 염기서열 입력 <span style="font-size:11px;color:var(--text3);">(A, U, G, C만 사용 · 3의 배수 권장)</span></label>
+  <div class="input-row">
+    <input type="text" id="rnaInput" placeholder="예) AUGCAGAACUUGUUUCGAUUUUAA" maxlength="120"
+      oninput="this.value=this.value.toUpperCase().replace(/[^AUGC]/g,'')"
+      onkeydown="if(event.key==='Enter')analyze()" />
+    <button class="btn btn-primary" onclick="analyze()">번역하기 →</button>
+    <button class="btn" onclick="clearAll()">지우기</button>
+  </div>
+  <div class="presets">
+    <span class="preset-lbl">예시 →</span>
+    <button class="btn-p" onclick="preset('AUGCAGAACUUGUUUCGAUUUUAA')">→한국.</button>
+    <button class="btn-p" onclick="preset('AUGUCGAACAUCAAACCUUAA')">→사랑.</button>
+    <button class="btn-p" onclick="preset('AUGUUGAACAUCAAAUAA')">→나라.</button>
+    <button class="btn-p" onclick="preset('AUGUCGAACAUCAAACCUCAGAACUUGUAA')">→사랑한.</button>
+  </div>
+  <div id="errMsg"></div>
+</div>
+
+<div id="resultArea" style="display:none;">
+
+  <div class="card">
+    <div class="step-label">① mRNA 염기서열</div>
+    <div class="bases-wrap" id="rnaDisplay"></div>
+    <div class="base-legend">
+      <div class="legend-item"><div class="leg-dot base-A">A</div> 아데닌</div>
+      <div class="legend-item"><div class="leg-dot base-U">U</div> 우라실</div>
+      <div class="legend-item"><div class="leg-dot base-G">G</div> 구아닌</div>
+      <div class="legend-item"><div class="leg-dot base-C">C</div> 사이토신</div>
+    </div>
+  </div>
+
+  <div class="step-div">↓ 코돈 분석 — 3개씩 묶어 자모 대응</div>
+
+  <div class="card">
+    <div class="step-label">② 코돈 → 한글 자모</div>
+    <div id="codonDisplay" style="display:flex;flex-wrap:wrap;"></div>
+    <div id="remainNote" class="remain-note"></div>
+  </div>
+
+  <div class="step-div">↓ 음절 조합 (자음 + 모음 → 한 글자)</div>
+
+  <div class="result-big">
+    <div class="step-label" style="color:#0f6e56;">③ 최종 결과</div>
+    <div class="result-text" id="resultText"></div>
+    <div class="result-jamo-row">자모 나열: <span class="result-jamo" id="resultJamo"></span></div>
+    <div class="result-note" id="resultNote"></div>
+  </div>
+
+</div>
+
+<div class="ct-wrap">
+  <div class="ct-hdr" onclick="toggleTable()">
+    <span>📋 코돈 ↔ 한글 자모 대응표 (64개 전체)</span>
+    <span id="ctArrow">▾ 펼치기</span>
+  </div>
+  <div class="ct-body" id="ctBody">
+    <div class="ct-note">
+      개시코돈 AUG = →&nbsp;&nbsp;|&nbsp;&nbsp;종결코돈 UAA · UAG · UGA = .<br>
+      자음 12개(ㄱ~ㅌ)는 코돈 3개씩, 자음 2개(ㅍ·ㅎ) + 모음 10개(ㅏ~ㅣ)는 코돈 2개씩
+    </div>
+    <div class="ct-grid" id="codonTableGrid"></div>
+    <div class="legend-row">
+      <span><span style="color:var(--green);">●</span> AUG : 개시코돈 (→)</span>
+      <span><span style="color:var(--red);">●</span> UAA · UAG · UGA : 종결코돈 (.)</span>
+    </div>
+  </div>
+</div>
+
+</main>
+<footer>서울정화고등학교 · 통합과학 실습 자료</footer>
+
+<script>
+const CODON_TO_JAMO = {
+  UUU:'ㄱ',UUC:'ㄱ',UUA:'ㄱ',
+  UUG:'ㄴ',CUU:'ㄴ',CUC:'ㄴ',
+  CUA:'ㄷ',CUG:'ㄷ',AUU:'ㄷ',
+  AUC:'ㄹ',AUA:'ㄹ',GUU:'ㄹ',
+  GUC:'ㅁ',GUA:'ㅁ',GUG:'ㅁ',
+  UCU:'ㅂ',UCC:'ㅂ',UCA:'ㅂ',
+  UCG:'ㅅ',AGU:'ㅅ',AGC:'ㅅ',
+  CCU:'ㅇ',CCC:'ㅇ',CCA:'ㅇ',
+  CCG:'ㅈ',ACU:'ㅈ',ACC:'ㅈ',
+  ACA:'ㅊ',ACG:'ㅊ',GCU:'ㅊ',
+  GCC:'ㅋ',GCA:'ㅋ',GCG:'ㅋ',
+  UAU:'ㅌ',UAC:'ㅌ',CAU:'ㅌ',
+  CAC:'ㅍ',CAA:'ㅍ',
+  CAG:'ㅎ',AAU:'ㅎ',
+  AAC:'ㅏ',AAA:'ㅏ',
+  AAG:'ㅑ',GAU:'ㅑ',
+  GAC:'ㅓ',GAA:'ㅓ',
+  GAG:'ㅕ',UGU:'ㅕ',
+  UGC:'ㅗ',UGG:'ㅗ',
+  CGU:'ㅛ',CGC:'ㅛ',
+  CGA:'ㅜ',CGG:'ㅜ',
+  AGA:'ㅠ',AGG:'ㅠ',
+  GGU:'ㅡ',GGC:'ㅡ',
+  GGA:'ㅣ',GGG:'ㅣ',
+  AUG:'→',
+  UAA:'.',UAG:'.',UGA:'.'
+};
+
+const CHO  = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+const JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const CONS = new Set(['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ']);
+const VOWS = new Set(['ㅏ','ㅑ','ㅓ','ㅕ','ㅗ','ㅛ','ㅜ','ㅠ','ㅡ','ㅣ']);
+
+function composeSyl(c, v, j) {
+  const ci=CHO.indexOf(c), vi=JUNG.indexOf(v), ji=j?JONG.indexOf(j):0;
+  if(ci<0||vi<0) return c+v+(j||'');
+  return String.fromCharCode(0xAC00+ci*21*28+vi*28+ji);
+}
+
+function composeJamo(tokens) {
+  const out=[]; let i=0;
+  while(i<tokens.length) {
+    const t=tokens[i];
+    if(t==='.'||t==='→'){out.push(t);i++;continue;}
+    if(CONS.has(t)){
+      const n1=tokens[i+1];
+      if(n1&&VOWS.has(n1)){
+        const cho=t,vow=n1; i+=2;
+        const n2=tokens[i];
+        if(n2&&CONS.has(n2)){
+          const n3=tokens[i+1];
+          if(n3&&VOWS.has(n3)){out.push(composeSyl(cho,vow,null));}
+          else{out.push(composeSyl(cho,vow,n2));i++;}
+        } else {out.push(composeSyl(cho,vow,null));}
+      } else {out.push(t);i++;}
+    } else if(VOWS.has(t)){
+      out.push(composeSyl('ㅇ',t,null));i++;
+    } else {out.push(t);i++;}
+  }
+  return out;
+}
+
+function makeBase(b){
+  const el=document.createElement('span');
+  el.className='base base-'+b; el.textContent=b; return el;
+}
+
+function analyze(){
+  const raw=document.getElementById('rnaInput').value.toUpperCase().replace(/[^AUGC]/g,'');
+  const err=document.getElementById('errMsg');
+  if(!raw){err.textContent='mRNA 염기서열을 입력해주세요.';return;}
+  if(raw.length<3){err.textContent='최소 3개 이상의 염기가 필요합니다.';return;}
+  err.textContent='';
+  document.getElementById('resultArea').style.display='block';
+
+  const rnaDiv=document.getElementById('rnaDisplay');
+  rnaDiv.innerHTML='';
+  for(const b of raw) rnaDiv.appendChild(makeBase(b));
+
+  const codonDiv=document.getElementById('codonDisplay');
+  codonDiv.innerHTML='';
+  const remain=raw.length%3;
+  document.getElementById('remainNote').textContent=
+    remain?`※ 마지막 ${remain}개 염기는 완전한 코돈을 이루지 못해 번역되지 않습니다.`:'';
+
+  const codons=[];
+  for(let i=0;i+2<raw.length;i+=3) codons.push(raw.slice(i,i+3));
+
+  const jamoTokens=[];
+  codons.forEach(codon=>{
+    const jamo=CODON_TO_JAMO[codon]||'?';
+    const isStop=jamo==='.', isStart=jamo==='→';
+    const block=document.createElement('div'); block.className='codon-block';
+    const bases=document.createElement('div'); bases.className='codon-bases';
+    for(const b of codon) bases.appendChild(makeBase(b));
+    const lbl=document.createElement('div');
+    lbl.className='codon-lbl'+(isStop?' stop':isStart?' start':'');
+    lbl.textContent=jamo;
+    block.appendChild(bases); block.appendChild(lbl); codonDiv.appendChild(block);
+    jamoTokens.push(jamo);
+  });
+
+  const composed=composeJamo(jamoTokens);
+  document.getElementById('resultText').textContent=composed.join('');
+  document.getElementById('resultJamo').textContent=jamoTokens.join(' ');
+  document.getElementById('resultNote').textContent=
+    `코돈 ${codons.length}개 → 자모 ${jamoTokens.length}개 → 음절 ${composed.length}자`;
+  document.getElementById('resultArea').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function clearAll(){
+  document.getElementById('rnaInput').value='';
+  document.getElementById('resultArea').style.display='none';
+  document.getElementById('errMsg').textContent='';
+}
+
+function preset(seq){ document.getElementById('rnaInput').value=seq; analyze(); }
+
+let tableBuilt=false;
+function toggleTable(){
+  const body=document.getElementById('ctBody'), arrow=document.getElementById('ctArrow');
+  const open=body.style.display==='block';
+  body.style.display=open?'none':'block';
+  arrow.textContent=open?'▾ 펼치기':'▴ 접기';
+  if(!tableBuilt&&!open){buildTable();tableBuilt=true;}
+}
+
+function buildTable(){
+  const grid=document.getElementById('codonTableGrid');
+  Object.entries(CODON_TO_JAMO).forEach(([codon,jamo])=>{
+    const isStop=jamo==='.', isStart=jamo==='→';
+    const cell=document.createElement('div');
+    cell.className='ct-cell'+(isStop?' is-stop':isStart?' is-start':'');
+    const cs=document.createElement('span'); cs.className='ct-codon'; cs.textContent=codon;
+    const js=document.createElement('span'); js.className='ct-char'; js.textContent=jamo;
+    cell.appendChild(cs); cell.appendChild(js); grid.appendChild(cell);
+  });
+}
+</script>
+</body>
+</html>
